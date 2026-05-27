@@ -1,0 +1,13 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+uploads/
+
+# .NET
+bin/
+obj/
+.vs/
+
+# Environment
+.env
