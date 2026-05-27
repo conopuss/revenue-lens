@@ -1,0 +1,235 @@
+﻿
+
+@{
+    ViewData["Title"] = "RevenueLens";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #e0f2fe 100%);
+    }
+
+    .hero-section {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+    }
+
+    .hero-card {
+        border: none;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 25px 60px rgba(15, 23, 42, 0.15);
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+    }
+
+    .hero-left {
+        background: linear-gradient(135deg, #1e3a8a, #2563eb, #0f766e);
+        color: white;
+        padding: 48px;
+    }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    .hero-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .feature-box {
+        background: rgba(255, 255, 255, 0.13);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 18px;
+        padding: 18px;
+        margin-bottom: 14px;
+    }
+
+    .form-area {
+        padding: 42px;
+    }
+
+    .section-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
+        font-weight: 700;
+        color: #2563eb;
+    }
+
+    .form-control {
+        border-radius: 12px;
+        padding: 11px 14px;
+    }
+
+    .form-control:focus {
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+        border-color: #2563eb;
+    }
+
+    .info-box {
+        background: #eff6ff;
+        border-left: 5px solid #2563eb;
+        border-radius: 16px;
+        padding: 18px;
+    }
+
+    .analyze-btn {
+        border-radius: 14px;
+        padding: 13px 26px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #2563eb, #0f766e);
+        border: none;
+    }
+
+    .analyze-btn:hover {
+        opacity: 0.92;
+    }
+
+    code {
+        background: #e0e7ff;
+        padding: 2px 6px;
+        border-radius: 6px;
+    }
+</style>
+
+<div class="container hero-section">
+    <div class="row w-100 justify-content-center">
+        <div class="col-lg-11">
+
+            <div class="card hero-card">
+                <div class="row g-0">
+
+                    <div class="col-lg-5 hero-left">
+                        <div class="mb-4">
+                            <span class="badge bg-light text-primary px-3 py-2 rounded-pill">
+                                Demo Analytics Project
+                            </span>
+                        </div>
+
+                        <h1 class="hero-title mb-3">RevenueLens</h1>
+
+                        <p class="hero-subtitle mb-5">
+                            Upload your sales data and turn raw business records into forecasting,
+                            customer insights, and decision-support alerts.
+                        </p>
+
+                        <div class="feature-box">
+                            <h5>📈 Sales Forecasting</h5>
+                            <p class="mb-0">Estimate future revenue trends from historical sales data.</p>
+                        </div>
+
+                        <div class="feature-box">
+                            <h5>👥 Customer Segmentation</h5>
+                            <p class="mb-0">Use RFM analysis to understand customer behaviour.</p>
+                        </div>
+
+                        <div class="feature-box">
+                            <h5>🚨 Business Alerts</h5>
+                            <p class="mb-0">Detect declining categories, churn risk, and low-margin areas.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7 form-area">
+
+                        <span class="section-label">Start Analysis</span>
+                        <h3 class="fw-bold mt-2 mb-3">Upload your dataset</h3>
+
+                        <div class="info-box mb-4">
+                            <h6 class="fw-bold mb-2">How to fill in Column Mapping</h6>
+                            <p class="mb-2">
+                                Enter the exact column names from your CSV or Excel file.
+                                Column names are case-sensitive.
+                            </p>
+                            <p class="mb-0">
+                                <strong>Required:</strong> Date Column and Sales Column.
+                                Example: <code>Order Date</code>, <code>Sales</code>
+                            </p>
+                        </div>
+
+                        <form asp-controller="Dashboard"
+                              asp-action="Dashboard"
+                              method="post"
+                              enctype="multipart/form-data"
+                              onsubmit="showLoadingAlert()">
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Upload File</label>
+                                <input type="file"
+                                       name="file"
+                                       class="form-control"
+                                       required />
+                            </div>
+
+                            <h5 class="fw-bold mt-4 mb-3">Column Mapping</h5>
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Date Column <span class="text-danger">*</span></label>
+                                    <input type="text" name="dateColumn" class="form-control"
+                                           placeholder="e.g. Order Date" required />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Sales Column <span class="text-danger">*</span></label>
+                                    <input type="text" name="salesColumn" class="form-control"
+                                           placeholder="e.g. Sales" required />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Customer ID Column</label>
+                                    <input type="text" name="customerIdColumn" class="form-control"
+                                           placeholder="e.g. Customer ID" />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Order ID Column</label>
+                                    <input type="text" name="orderIdColumn" class="form-control"
+                                           placeholder="e.g. Order ID" />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Category Column</label>
+                                    <input type="text" name="categoryColumn" class="form-control"
+                                           placeholder="e.g. Category" />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Subcategory Column</label>
+                                    <input type="text" name="subcategoryColumn" class="form-control"
+                                           placeholder="e.g. Sub-Category" />
+                                </div>
+
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label">Profit Column</label>
+                                    <input type="text" name="profitColumn" class="form-control"
+                                           placeholder="e.g. Profit" />
+                                </div>
+
+                            </div>
+
+                            <button type="submit" class="btn btn-primary analyze-btn mt-2">
+                                Analyze Data →
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function showLoadingAlert() {
+        alert("Analysis has started. Depending on server activity, this may take up to a minute.");
+    }
+</script>

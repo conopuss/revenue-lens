@@ -1,0 +1,304 @@
+﻿@model RevenueLens.ViewModel.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #1f2937, #374151);
+        color: white;
+        padding: 30px;
+        border-radius: 18px;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-card {
+        background: white;
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        margin-bottom: 28px;
+    }
+
+    .dashboard-card h4 {
+        font-weight: 600;
+        margin-bottom: 18px;
+        color: #1f2937;
+    }
+
+    .chart-box {
+        height: 320px;
+        position: relative;
+    }
+
+    .table-scroll {
+        max-height: 360px;
+        overflow-y: auto;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .table thead th {
+        position: sticky;
+        top: 0;
+        background-color: #1f2937;
+        color: white;
+        z-index: 2;
+        font-size: 14px;
+    }
+
+    .table td {
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .badge-segment {
+        background-color: #e0f2fe;
+        color: #075985;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 13px;
+    }
+
+    .badge-alert {
+        background-color: #fee2e2;
+        color: #991b1b;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 13px;
+    }
+
+    .action-button {
+        border-radius: 12px;
+        padding: 10px 20px;
+    }
+</style>
+
+<div class="container mt-5 mb-5">
+
+    <div class="dashboard-header">
+        <h2 class="mb-2">RevenueLens Dashboard</h2>
+        <p class="mb-0">
+            Forecasting, customer segmentation and business alerts overview
+        </p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="dashboard-card">
+                <h4>Sales Forecast</h4>
+                <div class="chart-box">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="dashboard-card">
+                <h4>Customer Segments</h4>
+                <div class="chart-box">
+                    <canvas id="segmentChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Business Alerts Overview</h4>
+        <div class="chart-box">
+            <canvas id="alertChart"></canvas>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Sales Forecast Details</h4>
+
+        <div class="table-scroll">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Forecasted Sales</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Forecasts)
+                    {
+                        <tr>
+                            <td>@item.YearMonth</td>
+                            <td>@item.ForecastedSales.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Customer Segmentation Details</h4>
+
+        <div class="table-scroll">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Recency</th>
+                        <th>Frequency</th>
+                        <th>Monetary</th>
+                        <th>R Score</th>
+                        <th>F Score</th>
+                        <th>M Score</th>
+                        <th>Segment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Segments)
+                    {
+                        <tr>
+                            <td>@item.Customer_id</td>
+                            <td>@item.Recency</td>
+                            <td>@item.Frequency</td>
+                            <td>@item.Monetary.ToString("N2")</td>
+                            <td>@item.R_Score</td>
+                            <td>@item.F_Score</td>
+                            <td>@item.M_Score</td>
+                            <td>
+                                <span class="badge-segment">@item.Segment</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <h4>Business Alerts Details</h4>
+
+        <div class="table-scroll">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Alert Type</th>
+                        <th>Target</th>
+                        <th>Detail</th>
+                        <th>Recommended Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Alerts)
+                    {
+                        <tr>
+                            <td>
+                                <span class="badge-alert">@item.Alert_Type</span>
+                            </td>
+                            <td>@item.Target</td>
+                            <td>@item.Detail</td>
+                            <td>@item.Recommended_Action</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary action-button mt-3">
+        Analyze Another File
+    </a>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const forecastLabels = @Html.Raw(Json.Serialize(Model.Forecasts.Select(x => x.YearMonth)));
+    const forecastValues = @Html.Raw(Json.Serialize(Model.Forecasts.Select(x => x.ForecastedSales)));
+
+    new Chart(document.getElementById('forecastChart'), {
+        type: 'line',
+        data: {
+            labels: forecastLabels,
+            datasets: [{
+                label: 'Forecasted Sales',
+                data: forecastValues,
+                tension: 0.35,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    const segmentData = @Html.Raw(Json.Serialize(
+                Model.Segments
+                        .GroupBy(x => x.Segment)
+                        .Select(g => new { Segment = g.Key, Count = g.Count() })
+        ));
+
+    const segmentLabels = segmentData.map(x => x.segment);
+    const segmentValues = segmentData.map(x => x.count);
+
+    new Chart(document.getElementById('segmentChart'), {
+        type: 'doughnut',
+        data: {
+            labels: segmentLabels,
+            datasets: [{
+                label: 'Customer Segments',
+                data: segmentValues
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    const alertData = @Html.Raw(Json.Serialize(
+                Model.Alerts
+                        .GroupBy(x => x.Alert_Type)
+                        .Select(g => new { AlertType = g.Key, Count = g.Count() })
+        ));
+
+    const alertLabels = alertData.map(x => x.alertType);
+    const alertValues = alertData.map(x => x.count);
+
+    new Chart(document.getElementById('alertChart'), {
+        type: 'bar',
+        data: {
+            labels: alertLabels,
+            datasets: [{
+                label: 'Alert Count',
+                data: alertValues
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
